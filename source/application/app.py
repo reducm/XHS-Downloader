@@ -10,6 +10,7 @@ from asyncio import (
 )
 from contextlib import suppress
 from datetime import datetime
+from json import dump as json_dump
 from re import compile
 from urllib.parse import urlparse
 from textwrap import dedent
@@ -243,10 +244,35 @@ class XHS:
                     )
                 else:
                     count.fail += 1
+                self.__save_metadata_json(container, name)
         elif not u:
             self.logging(_("提取作品文件下载地址失败"), ERROR)
             count.fail += 1
         await self.save_data(container)
+
+    def __save_metadata_json(self, container: dict, name: str):
+        try:
+            folder = self.download.folder
+            if self.manager.author_archive:
+                nickname = container["作者ID"] + "_" + self.CLEANER.filter_name(
+                    container["作者昵称"]
+                )
+                folder = folder.joinpath(nickname)
+            if self.manager.folder_mode:
+                folder = folder.joinpath(name)
+            folder.mkdir(parents=True, exist_ok=True)
+            json_path = folder.joinpath(f"{container['作品ID']}.json")
+            metadata = {k: v for k, v in container.items() if k != "时间戳"}
+            metadata["采集时间"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            if isinstance(metadata.get("下载地址"), list):
+                metadata["下载地址"] = [u for u in metadata["下载地址"] if u]
+            if isinstance(metadata.get("动图地址"), list):
+                metadata["动图地址"] = [u for u in metadata["动图地址"] if u]
+            with json_path.open("w", encoding="utf-8") as f:
+                json_dump(metadata, f, ensure_ascii=False, indent=2, default=str)
+            self.logging(_("元数据已保存: {0}").format(json_path.name))
+        except Exception as e:
+            self.logging(_("保存元数据失败: {0}").format(repr(e)), WARNING)
 
     @data_cache
     async def save_data(

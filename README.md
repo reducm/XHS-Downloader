@@ -1,3 +1,47 @@
+> **Fork 修改说明（jas 分支）**
+>
+> 本分支基于 [JoeanAmier/XHS-Downloader](https://github.com/JoeanAmier/XHS-Downloader) 修改，新增以下功能：
+>
+> - **扫码登录**：新增 `xhs-dl` CLI，支持 `xhs-dl login` 通过 Playwright 打开浏览器扫码登录，Cookie 自动保存到 `settings.json`
+> - **下载优化**：`xhs-dl download URL` 默认下载到当前工作目录，文件命名使用作品 ID（视频：`{id}.mp4`，图片：`{id}_1.jpeg`、`{id}_2.jpeg`...）
+> - **元数据 JSON**：下载时自动保存 `{id}.json` 元数据文件，包含标题、描述、作者、标签、互动数据等
+> - **Cookie 检查**：下载前自动检查 Cookie，过期时引导重新登录
+> - **视觉模型**：登录时使用视觉模型（GLM）识别二维码截图，辅助用户扫码
+>
+> ### 安装与使用
+>
+> ```bash
+> # 1. 克隆并安装依赖
+> git clone -b jas git@github.com:reducm/XHS-Downloader.git
+> cd XHS-Downloader
+> uv sync
+> uv run playwright install chromium
+>
+> # 2. 创建 CLI 入口（一次性操作）
+> mkdir -p ~/.local/bin
+> cat > ~/.local/bin/xhs-dl << 'EOF'
+> #!/bin/bash
+> cd /Users/jojo/projects/XHS-Downloader && uv run python -m source.xhs_dl.cli "$@"
+> EOF
+> chmod +x ~/.local/bin/xhs-dl
+> ```
+>
+> > **注意**：上述脚本中 `cd` 的路径需替换为你本机实际的 XHS-Downloader 目录。如果后续修改了 `source/xhs_dl/` 下的代码，无需重新安装，wrapper 脚本会自动使用最新代码。
+>
+> ```bash
+> # 3. 登录
+> xhs-dl login           # 首次登录
+> xhs-dl login -f        # 强制重新登录
+>
+> # 4. 下载
+> xhs-dl download "https://www.xiaohongshu.com/explore/xxx"          # 下载到当前目录
+> xhs-dl download "https://xhslink.com/xxx" -p /tmp/downloads       # 指定目录
+> xhs-dl download "URL" -i "1 3 5"                                   # 只下载第1、3、5张图
+>
+> # 5. 检查登录状态
+> xhs-dl check
+> ```
+
 <div align="center">
 <img src="static/XHS-Downloader.png" alt="XHS-Downloader" height="256" width="256"><br>
 <h1>XHS-Downloader</h1>

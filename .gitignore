@@ -9,3 +9,10 @@ __pycache__/
 /build/
 /dist/
 /output/
+/Download/
+.env
+auth_state/
+qrcode_screenshot.png
+*.egg-info/
+uv.lock
+.DS_Store
